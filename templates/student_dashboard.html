@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - College Events{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="dashboard-header">
+        <h1>Welcome, {{ session.user_name }}!</h1>
+        <div class="stats-cards">
+            <div class="stat-card">
+                <h3>{{ participation_count }}</h3>
+                <p>Events Participated</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ badges|length }}</h3>
+                <p>Badges Earned</p>
+            </div>
+        </div>
+    </div>
+
+    {% if badges %}
+    <div class="badges-section">
+        <h2>Your Badges</h2>
+        <div class="badges-container">
+            {% for badge in badges %}
+                <div class="badge">
+                    <span class="badge-icon">🏅</span>
+                    <span class="badge-name">{{ badge }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-section">
+        <h2>Your Registered Events</h2>
+        
+        {% if registered_events %}
+            <div class="events-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event Name</th>
+                            <th>Club</th>
+                            <th>Date & Time</th>
+                            <th>Venue</th>
+                            <th>Type</th>
+                            <th>Stall</th>
+                            <th>Registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in registered_events %}
+                            <tr>
+                                <td>{{ event.event_name }}</td>
+                                <td>{{ event.club_name }}</td>
+                                <td>{{ event.event_date }}<br><small>{{ event.event_time }}</small></td>
+                                <td>{{ event.venue }}</td>
+                                <td><span class="event-type-badge">{{ event.event_type }}</span></td>
+                                <td>
+                                    {% if event.stall_number %}
+                                        <span class="stall-number">Stall #{{ event.stall_number }}</span>
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>{{ event.registered_at[:10] }}</td>
+                                <td>
+                                    <a href="{{ url_for('event_details', event_id=event.id) }}" class="btn btn-sm">View</a>
+                                    {% if event.qr_code_enabled and event.qr_code_data %}
+                                        <button onclick="showQRCode('{{ event.event_name }}', '{{ event.qr_code_data }}')" class="btn btn-sm btn-secondary">QR Code</button>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('cancel_registration', event_id=event.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to cancel your registration for this event?')">
+                                        <button type="submit" class="btn btn-sm" style="background-color: #dc3545; color: white;">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No events registered yet</h3>
+                <p>Explore and register for exciting events!</p>
+                <a href="{{ url_for('home') }}" class="btn btn-primary">Browse Events</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div id="qrModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeQRModal()">&times;</span>
+        <h3 id="qrEventName"></h3>
+        <div class="qr-display">
+            <img id="qrCodeImage" src="" alt="QR Code">
+        </div>
+        <p>Scan this QR code to access event details</p>
+    </div>
+</div>
+
+<script>
+function showQRCode(eventName, qrData) {
+    document.getElementById('qrEventName').textContent = eventName + ' - QR Code';
+    document.getElementById('qrCodeImage').src = 'data:image/png;base64,' + qrData;
+    document.getElementById('qrModal').style.display = 'block';
+}
+
+function closeQRModal() {
+    document.getElementById('qrModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('qrModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

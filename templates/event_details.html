@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.event_name }} - College Events{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="event-detail-container">
+        {% if event.banner_image %}
+            <div class="event-banner">
+                <img src="{{ url_for('static', filename='uploads/' + event.banner_image) }}" alt="{{ event.event_name }}">
+            </div>
+        {% endif %}
+        
+        <div class="event-detail-content">
+            <div class="event-header">
+                <h1>{{ event.event_name }}</h1>
+                <div class="event-badges">
+                    <span class="event-type-badge">{{ event.event_type }}</span>
+                    {% if event.is_stall_based %}
+                        <span class="stall-badge">Stall-Based Event</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="event-info-grid">
+                <div class="info-card">
+                    <h3>📅 Event Details</h3>
+                    <p><strong>Date:</strong> {{ event.event_date }}</p>
+                    <p><strong>Time:</strong> {{ event.event_time }}</p>
+                    <p><strong>Venue:</strong> {{ event.venue }}</p>
+                    <p><strong>Club:</strong> {{ event.club_name }}</p>
+                </div>
+                
+                <div class="info-card">
+                    <h3>👥 Registration Info</h3>
+                    <p><strong>Registered:</strong> {{ event.registered_count }}/{{ event.max_participants }}</p>
+                    <div class="progress-bar">
+                        <div class="progress" style="width: {{ (event.registered_count / event.max_participants * 100) if event.max_participants > 0 else 0 }}%"></div>
+                    </div>
+                    {% if event.is_stall_based %}
+                        <p><strong>Total Stalls:</strong> {{ event.num_stalls }}</p>
+                        <p><strong>Available Stalls:</strong> {{ event.num_stalls - event.registered_count }}</p>
+                    {% endif %}
+                    {% if event.qr_code_enabled and event.qr_code_data %}
+                        <div class="qr-code-section">
+                            <p><strong>Event QR Code:</strong></p>
+                            <img src="data:image/png;base64,{{ event.qr_code_data }}" alt="Event QR Code" class="qr-code-image">
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="info-card">
+                    <h3>📞 Coordinator</h3>
+                    <p><strong>Name:</strong> {{ event.coordinator_name }}</p>
+                    <p><strong>Email:</strong> {{ event.coordinator_email }}</p>
+                    <p><strong>Phone:</strong> {{ event.coordinator_phone }}</p>
+                </div>
+            </div>
+            
+            <div class="event-description">
+                <h3>📝 Description</h3>
+                <p>{{ event.description }}</p>
+            </div>
+            
+            {% if event.brochure_file %}
+                <div class="brochure-section">
+                    <h3>📄 Event Brochure</h3>
+                    <a href="{{ url_for('static', filename='uploads/' + event.brochure_file) }}" 
+                       target="_blank" class="btn btn-outline">
+                        📥 Download Brochure
+                    </a>
+                </div>
+            {% endif %}
+            
+            <div class="event-actions">
+                {% if session.user_id and session.user_role == 'student' %}
+                    {% if event.user_registered %}
+                        <div class="registered-status">
+                            <span class="btn btn-success">✅ You are registered!</span>
+                        </div>
+                    {% else %}
+                        {% if event.registered_count >= event.max_participants %}
+                            <div class="full-status">
+                                <span class="btn btn-disabled">❌ Event is Full</span>
+                            </div>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('register_event', event_id=event.id) }}" 
+                                  onsubmit="return confirm('Are you sure you want to register for this event?')">
+                                <button type="submit" class="btn btn-primary btn-large">
+                                    🎯 Register for Event
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+                {% elif not session.user_id %}
+                    <div class="login-prompt">
+                        <p>Please <a href="{{ url_for('login') }}">login</a> to register for events.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

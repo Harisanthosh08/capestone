@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Event Management{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Sidebar styling */
+        #sidebar {
+            height: 100%;
+            width: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            transition: 0.3s;
+            padding-top: 60px;
+            z-index: 1000;
+        }
+
+        #sidebar a {
+            padding: 10px 20px;
+            text-decoration: none;
+            font-size: 18px;
+            color: #fff;
+            display: block;
+            transition: 0.3s;
+        }
+
+        #sidebar a:hover {
+            background-color: #299177;
+        }
+
+        #sidebar .closebtn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 25px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        /* Hamburger */
+        #hamburger {
+            font-size: 25px;
+            cursor: pointer;
+            margin-right: 20px;
+            color: #fff;
+        }
+
+        /* Navbar with gradient */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 10px 20px;
+            color: #fff;
+            position: relative;
+            z-index: 500;
+        }
+
+        .nav-brand a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Right toggle button */
+        #mode-toggle {
+            padding: 5px 12px;
+            background: #299177;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        @media screen and (max-width:768px){
+            #mode-toggle {
+                font-size: 14px;
+            }
+        }
+
+        /* Smooth transition for dark/light mode */
+        body, .navbar, footer, #sidebar {
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Footer Quick Links Animation */
+        .footer-link {
+            color: #f0f0f0;
+            text-decoration: none;
+            position: relative;
+            transition: 0.3s ease-in-out;
+        }
+
+        .footer-link::after {
+            content: "";
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #8A2BE2;
+            transition: width 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+
+        .footer-link:hover::after {
+            width: 100%;
+            box-shadow: 0 0 8px #8A2BE2;
+        }
+
+        .footer-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <span class="closebtn" onclick="closeSidebar()">&times;</span>
+        <a href="{{ url_for('home') }}">Home</a>
+        {% if session.user_id %}
+            {% if session.user_role == 'student' %}
+                <a href="{{ url_for('student_dashboard') }}">Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('create_event') }}">Create Event</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">Logout ({{ session.user_name }})</a>
+        {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <a href="{{ url_for('student_signup') }}">Sign Up Student</a>
+            <a href="{{ url_for('admin_signup') }}">Sign Up Admin</a>
+        {% endif %}
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div style="display:flex; align-items:center;">
+            <!-- Hamburger menu button -->
+            <span id="hamburger" onclick="openSidebar()">&#9776;</span>
+            <div class="nav-brand">
+                <a href="{{ url_for('home') }}">EventHub</a>
+            </div>
+        </div>
+
+        <!-- Right toggle button -->
+        <div>
+            <button id="mode-toggle" onclick="toggleMode()">Toggle</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert-container">
+                    {% for message in messages %}
+                        <div class="alert">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer style="font-family: Arial, sans-serif; background:#1a1a1a; color:#f0f0f0; padding:50px 20px 20px 20px;">
+        <div style="max-width:1000px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+            <!-- About Us -->
+            <div style="flex:1; min-width:250px;">
+                <h3 style="color:#8A2BE2; font-size:22px; margin-bottom:15px;">About Us</h3>
+                <p style="margin:5px 0;">We are committed to organizing successful and engaging college events.</p>
+                <p style="margin:5px 0;">Email: <a href="mailto:Eventhub@gmail.com" style="color:#f0f0f0; text-decoration:none;">Info@example.com</a></p>
+                <p style="margin:5px 0;">Phone: +91 90924-42102</p>
+            </div>
+
+            <!-- Quick Links -->
+            <div style="flex:1; min-width:200px; padding-left: 150px;">
+  <h3 style="color:#8A2BE2;">Quick Links</h3>
+  <ul style="list-style:none; padding:0; margin:0;"></ul>
+    
+    <li style="margin:8px 0;"><a href="{{ url_for('contactus') }}" class="footer-link">Contact Us</a></li>
+    <li style="margin:8px 0;"><a href="{{ url_for('about') }}" class="footer-link">About Us</a></li>
+    <li style="margin:8px 0;"><a href="{{ url_for('terms') }}" class="footer-link">FAQS</a></li>
+    <li style="margin:8px 0;"><a href="{{ url_for('home') }}" class="footer-link">Events</a></li>
+  </ul>
+</div>
+
+            <!-- Services -->
+            <div style="flex:1; min-width:200px;">
+                <h3 style="color:#8A2BE2; font-size:22px; margin-bottom:15px;">Services</h3>
+                <ul style="list-style:none; padding:0; margin:0;">
+                    <li style="margin:8px 0;">Event Planning & Management</li>
+                    <li style="margin:8px 0;">Workshop & Seminar Organization</li>
+                    <li style="margin:8px 0;">Cultural & Technical Events</li>
+                    <li style="margin:8px 0;">Student Club Management</li>
+                    <li style="margin:8px 0;">Competition & Prize Management</li>
+                </ul>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:40px; padding-top:20px; border-top:1px solid #444; font-size:14px; color:#aaa;">
+            &copy; 2025 Your College Event Management. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // Sidebar open/close
+        function openSidebar() {
+            document.getElementById("sidebar").style.width = "250px";
+        }
+
+        function closeSidebar() {
+            document.getElementById("sidebar").style.width = "0";
+        }
+
+        // Dark / Light mode toggle
+        function toggleMode() {
+            const body = document.body;
+            const footer = document.querySelector('footer');
+            const navbar = document.querySelector('.navbar');
+            const sidebar = document.getElementById('sidebar');
+
+            if(body.dataset.mode === "dark") {
+                // Light mode
+                body.style.backgroundColor = "#f0f0f0";
+                body.style.color = "#000";
+                navbar.style.background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"; 
+                sidebar.style.backgroundColor = "#6A0DAD"; 
+                footer.style.backgroundColor = "#1a1a1a";
+                body.dataset.mode = "light";
+            } else {
+                // Dark mode
+                body.style.backgroundColor = "#1a1a1a";
+                body.style.color = "#f0f0f0";
+                navbar.style.backgroundColor = "#111";
+                sidebar.style.backgroundColor = "#111";
+                footer.style.backgroundColor = "#111";
+                body.dataset.mode = "dark";
+            }
+        }
+
+        // Initialize mode
+        document.body.dataset.mode = "light";
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Signup - College Events{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-container">
+        <div class="auth-form">
+            <h2>Admin Registration</h2>
+            
+            <form method="POST" id="adminSignupForm">
+                <div class="form-group">
+                    <label for="full_name">Full Name:</label>
+                    <input type="text" name="full_name" id="full_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="club_name">Club / Department Name:</label>
+                    <input type="text" name="club_name" id="club_name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email ID:</label>
+                    <input type="email" name="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile_number">Mobile Number:</label>
+                    <input type="tel" name="mobile_number" id="mobile_number" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" name="password" id="password" required minlength="6">
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password:</label>
+                    <input type="password" name="confirm_password" id="confirm_password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="access_code">Access Code (Optional):</label>
+                    <input type="text" name="access_code" id="access_code">
+                    <small>Special code for admin validation</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">Register</button>
+            </form>
+            
+            <div class="auth-links">
+                <p>Already have an account?</p>
+                <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('adminSignupForm').addEventListener('submit', function(e) {
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    
+    if (password !== confirmPassword) {
+        e.preventDefault();
+        alert('Passwords do not match!');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+{% block title %}FAQ{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 50px auto; padding: 20px;">
+  <h1 style="text-align: center; color: #8A2BE2; font-size: 36px; margin-bottom: 20px;">
+    Frequently Asked Questions
+  </h1>
+  <p style="text-align: center; color: #555; font-size: 18px; margin-bottom: 40px;">
+    Here are some common questions about our Event Management System.
+  </p>
+
+  <!-- Accordion -->
+  <div class="faq-container">
+    <div class="faq-item">
+      <button class="faq-question">What is this Event Management System?</button>
+      <div class="faq-answer">
+        <p>Our system helps students and administrators create, manage, and participate in events with ease. It provides streamlined event registration, updates, and coordination.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">How do I register for an event?</button>
+      <div class="faq-answer">
+        <p>You can browse upcoming events on the homepage and click "Register". Once logged in, your details will be saved and you’ll get confirmation instantly.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">Can I edit or cancel my registration?</button>
+      <div class="faq-answer">
+        <p>Yes, you can manage your event registrations through your dashboard. You can edit details or cancel your participation before the event deadline.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">Who can create events?</button>
+      <div class="faq-answer">
+        <p>Event creation is available for authorized users such as administrators or coordinators. Students can only register and participate.</p>
+      </div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-question">How do I contact support?</button>
+      <div class="faq-answer">
+        <p>You can reach us anytime via the <a href="{{ url_for('contactus') }}" style="color:#8A2BE2; font-weight:bold;">Contact Us</a> page. We’re here to help!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ Styles -->
+<style>
+  .faq-container {
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .faq-item {
+    border-bottom: 1px solid #ddd;
+  }
+  .faq-question {
+    width: 100%;
+    background: #f5f5f5;
+    border: none;
+    outline: none;
+    padding: 18px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .faq-question:hover {
+    background: #eee;
+  }
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+    background: #fff;
+    padding: 0 18px;
+  }
+  .faq-answer p {
+    margin: 15px 0;
+    font-size: 16px;
+    color: #444;
+  }
+  .faq-item.active .faq-answer {
+    max-height: 200px;
+    padding: 18px;
+  }
+</style>
+
+<!-- FAQ Script -->
+<script>
+  const faqs = document.querySelectorAll('.faq-item');
+  faqs.forEach(item => {
+    const question = item.querySelector('.faq-question');
+    question.addEventListener('click', () => {
+      item.classList.toggle('active');
+    });
+  });
+</script>
+{% endblock %}

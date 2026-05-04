@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Event - College Events{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-container">
+        <h1>Edit Event</h1>
+        
+        <form method="POST" enctype="multipart/form-data" id="editEventForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="event_name">Event Name:</label>
+                    <input type="text" name="event_name" id="event_name" value="{{ event.event_name }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="club_name">Club Name:</label>
+                    <input type="text" name="club_name" id="club_name" value="{{ event.club_name }}" required>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="event_date">Event Date:</label>
+                    <input type="date" name="event_date" id="event_date" value="{{ event.event_date }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event_time">Event Time:</label>
+                    <input type="time" name="event_time" id="event_time" value="{{ event.event_time }}" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="venue">Venue:</label>
+                <input type="text" name="venue" id="venue" value="{{ event.venue }}" required>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="event_type">Event Type:</label>
+                    <select name="event_type" id="event_type" required>
+                        <option value="">Select Type</option>
+                        <option value="Technical" {% if event.event_type == 'Technical' %}selected{% endif %}>Technical</option>
+                        <option value="Cultural" {% if event.event_type == 'Cultural' %}selected{% endif %}>Cultural</option>
+                        <option value="Workshop" {% if event.event_type == 'Workshop' %}selected{% endif %}>Workshop</option>
+                        <option value="Fun" {% if event.event_type == 'Fun' %}selected{% endif %}>Fun</option>
+                        <option value="Stall-Based" {% if event.event_type == 'Stall-Based' %}selected{% endif %}>Stall-Based</option>
+                        <option value="Competition" {% if event.event_type == 'Competition' %}selected{% endif %}>Competition</option>
+                        <option value="Seminar" {% if event.event_type == 'Seminar' %}selected{% endif %}>Seminar</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_participants">Max Participants:</label>
+                    <input type="number" name="max_participants" id="max_participants" value="{{ event.max_participants }}" min="1" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description / Rules:</label>
+                <textarea name="description" id="description" rows="5" required>{{ event.description }}</textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="brochure">Brochure Upload (PDF):</label>
+                    <input type="file" name="brochure" id="brochure" accept=".pdf">
+                    {% if event.brochure_file %}
+                        <small>Current: {{ event.brochure_file }}</small>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="banner">Banner Image (Optional):</label>
+                    <input type="file" name="banner" id="banner" accept="image/*">
+                    {% if event.banner_image %}
+                        <small>Current: {{ event.banner_image }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <h3>Event Coordinator Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="coordinator_name">Coordinator Name:</label>
+                    <input type="text" name="coordinator_name" id="coordinator_name" value="{{ event.coordinator_name }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="coordinator_email">Coordinator Email:</label>
+                    <input type="email" name="coordinator_email" id="coordinator_email" value="{{ event.coordinator_email }}" required>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="coordinator_phone">Coordinator Phone:</label>
+                <input type="tel" name="coordinator_phone" id="coordinator_phone" value="{{ event.coordinator_phone }}" required>
+            </div>
+            
+            <h3>Additional Options</h3>
+            <div class="checkbox-group">
+                <input type="checkbox" name="qr_code_enabled" id="qr_code_enabled" {% if event.qr_code_enabled %}checked{% endif %}>
+                <label for="qr_code_enabled">Enable QR Code for this event</label>
+            </div>
+            
+            <div class="checkbox-group">
+                <input type="checkbox" name="is_stall_based" id="is_stall_based" {% if event.is_stall_based %}checked{% endif %}>
+                <label for="is_stall_based">This is a stall-based event</label>
+            </div>
+            
+            <div class="form-group" id="stall_options" {% if not event.is_stall_based %}style="display: none;"{% endif %}>
+                <label for="num_stalls">Number of Stalls Allowed:</label>
+                <input type="number" name="num_stalls" id="num_stalls" value="{{ event.num_stalls or '' }}" min="1" max="100">
+                <small>Maximum 100 stalls allowed</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Event</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Show/hide stall options
+document.getElementById('is_stall_based').addEventListener('change', function() {
+    const stallOptions = document.getElementById('stall_options');
+    if (this.checked) {
+        stallOptions.style.display = 'block';
+        document.getElementById('num_stalls').required = true;
+    } else {
+        stallOptions.style.display = 'none';
+        document.getElementById('num_stalls').required = false;
+    }
+});
+</script>
+{% endblock %}

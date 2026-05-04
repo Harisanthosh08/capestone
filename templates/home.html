@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Home - College Events{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero-section">
+        <h1>Discover Amazing College Events</h1>
+        <p>Join exciting events, workshops, and activities happening across campus</p>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="filter-section">
+        <form method="GET" class="filter-form">
+            <div class="search-container">
+                <input type="text" name="search" placeholder="Search events..." value="{{ request.args.get('search', '') }}">
+                <button type="submit" class="search-btn">🔍</button>
+            </div>
+            
+            <div class="filter-controls">
+                <select name="club" onchange="this.form.submit()">
+                    <option value="">All Clubs</option>
+                    {% for club in clubs %}
+                        <option value="{{ club.club_name }}" {% if request.args.get('club') == club.club_name %}selected{% endif %}>
+                            {{ club.club_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                
+                <select name="event_type" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for type in event_types %}
+                        <option value="{{ type.event_type }}" {% if request.args.get('event_type') == type.event_type %}selected{% endif %}>
+                            {{ type.event_type }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Events Grid -->
+    <div class="events-grid">
+        {% if events %}
+            {% for event in events %}
+                <div class="event-card">
+                    {% if event.banner_image %}
+                        <div class="event-image">
+                            <img src="{{ url_for('static', filename='uploads/' + event.banner_image) }}" alt="{{ event.event_name }}">
+                        </div>
+                    {% endif %}
+                    
+                    <div class="event-content">
+                        <div class="event-header">
+                            <h3>{{ event.event_name }}</h3>
+                            <span class="event-type">{{ event.event_type }}</span>
+                        </div>
+                        
+                        <div class="event-details">
+                            <p><strong>Club:</strong> {{ event.club_name }}</p>
+                            <p><strong>Date:</strong> {{ event.event_date }}</p>
+                            <p><strong>Time:</strong> {{ event.event_time }}</p>
+                            <p><strong>Venue:</strong> {{ event.venue }}</p>
+                        </div>
+                        
+                        <div class="event-stats">
+                            <span class="participants">
+                                {{ event.registered_count }}/{{ event.max_participants }} participants
+                            </span>
+                            {% if event.is_stall_based %}
+                                <span class="stall-badge">{{ event.num_stalls }} Stalls</span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="event-actions">
+                            <a href="{{ url_for('event_details', event_id=event.id) }}" class="btn btn-primary">View Details</a>
+                            {% if session.user_id and session.user_role == 'student' %}
+                                {% if event.user_registered %}
+                                    <span class="btn btn-success">✓ Registered</span>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('register_event', event_id=event.id) }}" style="display: inline;">
+                                        <button type="submit" class="btn btn-secondary" 
+                                                {% if event.registered_count >= event.max_participants %}disabled{% endif %}>
+                                            {% if event.registered_count >= event.max_participants %}Full{% else %}Register{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-events">
+                <h3>No events found</h3>
+                <p>Check back later for new events!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
